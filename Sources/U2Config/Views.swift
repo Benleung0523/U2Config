@@ -8,9 +8,9 @@ struct U2ConfigApp: App {
 
     var body: some Scene {
         WindowGroup("Ultimate 2 設定") {
-            ContentView()
+            RootView()
                 .environmentObject(model)
-                .frame(minWidth: 720, minHeight: 600)
+                .frame(minWidth: 940, minHeight: 640)
         }
         .windowResizability(.contentMinSize)
     }
@@ -86,6 +86,41 @@ enum Labels {
         ["LS_Up", "LS_Down", "LS_Left", "LS_Right", "RS_Up", "RS_Down", "RS_Left", "RS_Right"],
         ["TurboSingle", "TurboAuto", "P1", "P2", "P3", "P4", "P5"],
     ]
+}
+
+// MARK: 側邊欄:手掣設定 + 使用說明各章
+
+struct RootView: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $model.page) {
+                Section("手掣") {
+                    Label("設定", systemImage: "slider.horizontal.3").tag("settings")
+                }
+                Section("使用說明") {
+                    ForEach(Manual.shared.sections) { s in
+                        Label(s.title, systemImage: s.icon).tag(s.id)
+                    }
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 280)
+        } detail: {
+            let q = model.query.trimmingCharacters(in: .whitespaces)
+            if !q.isEmpty {
+                ManualSearchView(query: q) { section in
+                    model.query = ""
+                    model.page = section.id
+                }
+            } else if let section = Manual.shared.sections.first(where: { $0.id == model.page }) {
+                ManualSectionView(section: section).id(section.id)
+            } else {
+                ContentView()
+            }
+        }
+        .searchable(text: $model.query, placement: .sidebar, prompt: "搜尋說明")
+    }
 }
 
 // MARK: 主畫面
@@ -169,6 +204,9 @@ struct PlaceholderView: View {
             if model.link == .connected && !model.busy {
                 Button("再試一次") { model.reload() }
             }
+            Button("忘了怎樣連接?看使用說明") { model.page = "connect" }
+                .buttonStyle(.link)
+                .padding(.top, 4)
             Spacer()
         }
         .frame(maxWidth: .infinity)

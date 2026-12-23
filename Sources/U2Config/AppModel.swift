@@ -17,6 +17,8 @@ final class AppModel: ObservableObject {
     @Published var edited: ConfigRecord?        // 介面上改過的內容
     @Published var slot = 0
     @Published var tab = 0
+    @Published var page = "settings"            // 側邊欄選了哪一項:"settings" 或說明的章節 id
+    @Published var query = ""                   // 說明的搜尋字串(這台機沒有 Xcode,用不了 @State)
     @Published var busy = false
     @Published var progress: Double = 0
     @Published var status = ""
@@ -51,15 +53,23 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(nanoseconds: 700_000_000)
                 AppDelegate.snapshot(to: "\(dir)/\(name).png")
             }
-            for _ in 0..<40 where base == nil { try? await Task.sleep(nanoseconds: 250_000_000) }
+            for _ in 0..<8 where base == nil { try? await Task.sleep(nanoseconds: 250_000_000) }
             await shot("0-start")
-            guard base != nil else { NSApp.terminate(nil); return }
-            if edited?.isSlotEnabled(slot) != true { createSlot() }
-            edited?.editMapping(slot, .p1, KeyCode.code(named: "A")!)
-            for (i, name) in ["1-mapping", "2-sticks", "3-triggers", "4-rumble"].enumerated() {
-                tab = i
-                await shot(name)
+            if base != nil {
+                if edited?.isSlotEnabled(slot) != true { createSlot() }
+                edited?.editMapping(slot, .p1, KeyCode.code(named: "A")!)
+                for (i, name) in ["1-mapping", "2-sticks", "3-triggers", "4-rumble"].enumerated() {
+                    tab = i
+                    await shot(name)
+                }
             }
+            for id in ["quick", "connect", "lights", "battery", "advanced"] {
+                page = id
+                await shot("m-" + id)
+            }
+            query = "連發"
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            await shot("m-search")
             NSApp.terminate(nil)
         }
     }

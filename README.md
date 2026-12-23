@@ -32,6 +32,12 @@ verifies each write by reading it back.
 - Backup to a file and restore; automatic backup before each write in
   `~/Library/Application Support/U2Config/backups/`
 
+- Built-in controller manual (Traditional Chinese, searchable): power and pairing, turbo, the extra
+  buttons, lighting, profiles, battery, calibration, trigger modes, FAQ. The text lives in
+  `manual/manual.json`; run `python3 manual/embed.py` after editing it. Most of it follows 8BitDo's
+  printed manual and FAQ; the "advanced" chapter comes from the Linux project's notes and is
+  marked as unofficial in the app.
+
 Not implemented: macros, gyro, LED colours and themes, firmware updates. Those bytes are left
 exactly as they are on the controller.
 
