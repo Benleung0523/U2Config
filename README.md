@@ -34,7 +34,9 @@ verifies each write by reading it back.
 
 - Built-in controller manual (Traditional Chinese, searchable): power and pairing, turbo, the extra
   buttons, lighting, profiles, battery, calibration, trigger modes, FAQ. The text lives in
-  `manual/manual.json`; run `python3 manual/embed.py` after editing it. Most of it follows 8BitDo's
+  `manual/manual.json`; run `python3 manual/embed.py` after editing it. Labelled drawings of the
+  front, top and back (`manual/diagrams.py`) show where each button, switch and light is; the front
+  outline comes from MiguelSanzBr/8bitdo-ultimate2-linux (MIT), the other two are rough sketches. Most of it follows 8BitDo's
   printed manual and FAQ; the "advanced" chapter comes from the Linux project's notes and is
   marked as unofficial in the app.
 

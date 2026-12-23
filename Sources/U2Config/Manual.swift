@@ -42,6 +42,7 @@ struct ManualBlock: Decodable {
     let items: [String]
     let combos: [ComboRow]
     let table: [[String]]
+    let diagram: Diagram?
 
     enum Keys: String, CodingKey { case type, title, text, style, items, rows }
 
@@ -55,11 +56,12 @@ struct ManualBlock: Decodable {
         // rows 在「組合鍵」和「表格」兩種區塊裡形狀不同
         combos = type == "combos" ? try c.decode([ComboRow].self, forKey: .rows) : []
         table = type == "table" ? try c.decode([[String]].self, forKey: .rows) : []
+        diagram = type == "diagram" ? try Diagram(from: decoder) : nil
     }
 
     /// 搜尋用:這個區塊裡的所有文字
     var searchText: String {
-        ([title ?? "", text ?? ""] + items + table.flatMap { $0 }
+        ([title ?? "", text ?? ""] + items + table.flatMap { $0 } + (diagram?.pins.map(\.label) ?? [])
             + combos.flatMap { $0.seq.flatMap { [$0.k, $0.how ?? ""] } + [$0.does] }).joined(separator: " ")
     }
 }
@@ -197,6 +199,15 @@ struct ManualBlockView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill((warn ? Color.orange : Color.accentColor).opacity(0.12)))
+        case "diagram":
+            if let diagram = block.diagram {
+                ManualCard(title: block.title) {
+                    DiagramView(diagram: diagram)
+                    if let text = block.text {
+                        Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
         default:
             EmptyView()
         }

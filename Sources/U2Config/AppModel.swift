@@ -19,6 +19,7 @@ final class AppModel: ObservableObject {
     @Published var tab = 0
     @Published var page = "settings"            // 側邊欄選了哪一項:"settings" 或說明的章節 id
     @Published var query = ""                   // 說明的搜尋字串(這台機沒有 Xcode,用不了 @State)
+    @Published var hoverPin: String?            // 說明的標註圖上,游標指著哪個標籤("圖的 id/標籤 id")
     @Published var busy = false
     @Published var progress: Double = 0
     @Published var status = ""
@@ -63,9 +64,22 @@ final class AppModel: ObservableObject {
                     await shot(name)
                 }
             }
-            for id in ["quick", "connect", "lights", "battery", "advanced"] {
+            for id in ["quick", "layout", "connect", "extra", "lights", "battery", "advanced"] {
                 page = id
                 await shot("m-" + id)
+            }
+            // 整章不捲動地畫成一張長圖,方便檢查畫面下方的內容
+            for section in Manual.shared.sections {
+                let page = VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(section.blocks.enumerated()), id: \.offset) { _, block in ManualBlockView(block: block) }
+                }
+                .padding(24).frame(width: 720).background(Color.white).environmentObject(self)
+                .environment(\.colorScheme, .light)
+                let renderer = ImageRenderer(content: page)
+                renderer.scale = 2
+                if let tiff = renderer.nsImage?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/full-\(section.id).png"))
+                }
             }
             query = "連發"
             try? await Task.sleep(nanoseconds: 1_500_000_000)

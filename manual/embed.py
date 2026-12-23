@@ -7,7 +7,13 @@ import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 text = open(os.path.join(here, "manual.json"), encoding="utf-8").read()
-json.loads(text)                                   # 先確認格式正確
+sys.path.insert(0, here)
+import diagrams                                    # noqa: E402
+
+data = json.loads(text)
+for section in data["sections"]:                   # 標註圖:換成完整的形狀和標籤
+    section["blocks"] = [diagrams.expand(b) if b["type"] == "diagram" else b for b in section["blocks"]]
+text = json.dumps(data, ensure_ascii=False, indent=1)
 assert '"""#' not in text and "'''" not in text
 
 swift = os.path.join(here, "..", "Sources", "U2Config", "ManualData.swift")
